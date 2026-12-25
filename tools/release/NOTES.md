@@ -10,9 +10,9 @@ of the CD's files (the game reads its movies and tracks from the CD): that is th
 CD on its own may be enough, but nobody has tried that yet. Setup checks every file and builds the game on
 your computer (a few minutes, once).
 
-It needs a 64-bit PC, a graphics driver with Vulkan 1.3, Linux from 2020 or later, and about 600 MB of free
-space while it sets up: 165 MB for its copy of the game's files, up to 40 MB for your music, and about 380 MB
-for the build. There is no Windows download yet.
+It needs a 64-bit PC, a graphics driver with Vulkan 1.3, Linux from 2020 or later, and about 1.2 GB of free
+space to set up (setup asks for 1 GB beyond its 165 MB copy of the game's files; it needs less than that, and
+clears its working files when it's done). There is no Windows download yet.
 
 The CD's music is audio tracks, which a computer can't read as files: to hear it, put the tracks as OGG files
 (`Track02.ogg` ... `Track11.ogg`) in a folder named `MUSIC` beside TDOR3.exe. Without them the game plays
