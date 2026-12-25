@@ -23,7 +23,7 @@ endif
 CFLAGS_COMMON = -std=gnu11 -g -fno-strict-aliasing -frounding-math -fno-omit-frame-pointer -Iruntime -I$(AS)/runtime/win32 -I$(AS)/runtime/cpu -I$(AS)/runtime/rewrite -Igen $(SDL3_CFLAGS)
 CFLAGS_GEN = $(CFLAGS_COMMON) -O2 -w -DCPU_FAST_MEM
 CFLAGS_RT = $(CFLAGS_COMMON) -O2 -Wall -Wextra -Wno-unused-parameter -Wno-format-truncation -Wno-missing-field-initializers
-LDFLAGS = -rdynamic $(SDL3_LIBS) -pthread -lm -ldl -lz -lvulkan $(shell pkg-config --libs libavformat libavcodec libswresample libswscale libavutil)
+LDFLAGS = -rdynamic $(SDL3_LIBS) -pthread -lm -ldl -lz $(shell pkg-config --libs libavformat libavcodec libswresample libswscale libavutil)
 
 RT_SRC = $(wildcard runtime/*.c)
 RT_OBJ = $(patsubst runtime/%.c,build/obj/rt_%.o,$(RT_SRC))

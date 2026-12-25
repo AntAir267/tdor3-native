@@ -422,3 +422,10 @@ Why this split:
   (14.5 GB of log in 15 min on Lappy). Reported to AntiStatic (real buttons, a log cap); the test
   scripts now send the log through `head -c 50M` (--logfile /dev/stdout), and the smoke fails on it.
   The smoke on llvmpipe (no card): PASS, the same 931 steps, the job 25 s.
+- 2026-12-25: Vulkan's functions are fetched by name (runtime/vk.c: VK_NO_PROTOTYPES, the VKF_*
+  lists, load_loader/instance/device, as AntiStatic's d3d7/vk.c), and -lvulkan is gone from the
+  link: AntTools' clean Ubuntu 20.04 test (loader 1.2.131) couldn't link the 1.3 names
+  (vkCmdBeginRendering, vkCmdSetPrimitiveTopology...). With a window the loader is SDL's, else
+  libvulkan.so.1 by dlopen. [verified on Lappy's 880M] nm -u has no vk names; smoke PASS (931
+  steps); every scene picture identical to v0.2.70's; a run in a real (hidden) window: swapchain,
+  vsync, the main menu drawn.

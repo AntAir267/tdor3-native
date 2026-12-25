@@ -12,7 +12,9 @@
 #include <sys/stat.h>
 #include <zlib.h>
 #include <SDL3/SDL.h>
+#include <dlfcn.h>
 #include <SDL3/SDL_vulkan.h>
+#define VK_NO_PROTOTYPES
 #include <vulkan/vulkan.h>
 #include "runtime.h"
 #include "vk.h"
@@ -24,6 +26,44 @@
 #define RING_SIZE (64u << 20)
 #define MAX_TEX 8192
 #define NSAMPLERS 32
+/* VULKAN'S FUNCTIONS ARE FETCHED, NOT LINKED (as AntiStatic's runtime/d3d7/vk.c): a loader older than
+   Vulkan 1.3 (Ubuntu 20.04's 1.2.131) lacks 1.3's names, so a program linked to them didn't start at all
+   there, however new the driver; the driver gives them by name. (Found by AntTools' clean-system test.) */
+#define VKF_GLOBAL(X) \
+    X(CreateInstance)
+#define VKF_INSTANCE(X) \
+    X(CreateDevice) X(EnumeratePhysicalDevices) X(GetDeviceProcAddr) X(GetPhysicalDeviceFeatures) \
+    X(GetPhysicalDeviceMemoryProperties) X(GetPhysicalDeviceProperties) \
+    X(GetPhysicalDeviceQueueFamilyProperties)
+/* (with a window only: the instance's surface extension, the device's swapchain) */
+#define VKF_SURFACE(X) \
+    X(GetPhysicalDeviceSurfaceCapabilitiesKHR) X(GetPhysicalDeviceSurfaceFormatsKHR) \
+    X(GetPhysicalDeviceSurfacePresentModesKHR) X(GetPhysicalDeviceSurfaceSupportKHR)
+#define VKF_DEVICE(X) \
+    X(AllocateCommandBuffers) X(AllocateDescriptorSets) X(AllocateMemory) X(BeginCommandBuffer) \
+    X(BindBufferMemory) X(BindImageMemory) X(CmdBeginRendering) X(CmdBindDescriptorSets) X(CmdBindIndexBuffer) \
+    X(CmdBindPipeline) X(CmdBindVertexBuffers) X(CmdBlitImage) X(CmdClearAttachments) X(CmdClearColorImage) \
+    X(CmdCopyBufferToImage) X(CmdCopyImageToBuffer) X(CmdDrawIndexed) X(CmdEndRendering) \
+    X(CmdPipelineBarrier2) X(CmdPushConstants) X(CmdSetCullMode) X(CmdSetDepthBias) X(CmdSetDepthCompareOp) \
+    X(CmdSetDepthTestEnable) X(CmdSetDepthWriteEnable) X(CmdSetFrontFace) X(CmdSetPrimitiveTopology) \
+    X(CmdSetScissor) X(CmdSetViewport) X(CreateBuffer) X(CreateCommandPool) X(CreateDescriptorPool) \
+    X(CreateDescriptorSetLayout) X(CreateFence) X(CreateGraphicsPipelines) X(CreateImage) X(CreateImageView) \
+    X(CreatePipelineCache) X(CreatePipelineLayout) X(CreateSampler) X(CreateSemaphore) X(CreateShaderModule) \
+    X(DestroyImage) X(DestroyImageView) X(DestroySemaphore) X(DeviceWaitIdle) X(EndCommandBuffer) \
+    X(FreeMemory) X(GetBufferMemoryRequirements) X(GetDeviceQueue) X(GetImageMemoryRequirements) \
+    X(GetPipelineCacheData) X(MapMemory) X(QueueSubmit2) X(ResetCommandBuffer) X(ResetFences) \
+    X(UpdateDescriptorSets) X(WaitForFences)
+#define VKF_SWAPCHAIN(X) \
+    X(AcquireNextImageKHR) X(CreateSwapchainKHR) X(DestroySwapchainKHR) X(GetSwapchainImagesKHR) \
+    X(QueuePresentKHR)
+#define X(n) static PFN_vk##n vk##n;
+VKF_GLOBAL(X)
+VKF_INSTANCE(X)
+VKF_SURFACE(X)
+VKF_DEVICE(X)
+VKF_SWAPCHAIN(X)
+#undef X
+
 #define VK_CHECK(x) do { VkResult _r = (x); if (_r != VK_SUCCESS) fatal("%s failed: %d", #x, (int)_r); } while (0)
 
 static int ok, tried;
@@ -515,13 +555,55 @@ static int create_swapchain(void)
 
 int vk_ok(void) { return ok; }
 
+/* The loader: SDL's when there is a window, else the system's (libvulkan.so.1). 0 and a logged reason if none. */
+static PFN_vkGetInstanceProcAddr gipa;
+static int load_loader(void)
+{
+    if (win && SDL_Vulkan_LoadLibrary(NULL))
+        gipa = (PFN_vkGetInstanceProcAddr)SDL_Vulkan_GetVkGetInstanceProcAddr();
+    if (!gipa) {
+        void *lib = dlopen("libvulkan.so.1", RTLD_NOW | RTLD_LOCAL);
+        if (!lib) {
+            LOG(LOG_ALWAYS, "Vulkan: no Vulkan loader (%s)", dlerror());
+            return 0;
+        }
+        gipa = (PFN_vkGetInstanceProcAddr)dlsym(lib, "vkGetInstanceProcAddr");
+    }
+    const char *missing = gipa ? NULL : "vkGetInstanceProcAddr";
+#define X(n) if (gipa && !(vk##n = (PFN_vk##n)gipa(NULL, "vk" #n))) missing = "vk" #n;
+    VKF_GLOBAL(X)
+#undef X
+    if (missing) LOG(LOG_ALWAYS, "Vulkan: the loader has no %s", missing);
+    return !missing;
+}
+static int load_instance(void)
+{
+    const char *missing = NULL;
+#define X(n) if (!(vk##n = (PFN_vk##n)gipa(inst, "vk" #n))) missing = "vk" #n;
+    VKF_INSTANCE(X)
+    if (win) { VKF_SURFACE(X) }
+#undef X
+    if (missing) LOG(LOG_ALWAYS, "Vulkan: the loader has no %s", missing);
+    return !missing;
+}
+static int load_device(void)
+{
+    const char *missing = NULL;
+#define X(n) if (!(vk##n = (PFN_vk##n)vkGetDeviceProcAddr(dev, "vk" #n))) missing = "vk" #n;
+    VKF_DEVICE(X)
+    if (surface) { VKF_SWAPCHAIN(X) }
+#undef X
+    if (missing) LOG(LOG_ALWAYS, "Vulkan: the driver has no %s", missing);
+    return !missing;
+}
+
 int vk_init(void *sdl_window)
 {
     if (tried)
         return ok;
     tried = 1;
     win = sdl_window;
-    if (win && !SDL_Vulkan_LoadLibrary(NULL) && 0)
+    if (!load_loader())
         return 0;
     const char *exts[16];
     uint32_t next = 0;
@@ -547,6 +629,8 @@ int vk_init(void *sdl_window)
         LOG(LOG_ALWAYS, "Vulkan: no instance");
         return 0;
     }
+    if (!load_instance())
+        return 0;
     if (win && !SDL_Vulkan_CreateSurface(win, inst, NULL, &surface)) {
         LOG(LOG_ALWAYS, "Vulkan: no surface: %s", SDL_GetError());
         return 0;
@@ -615,6 +699,8 @@ int vk_init(void *sdl_window)
         LOG(LOG_ALWAYS, "Vulkan: no device");
         return 0;
     }
+    if (!load_device())
+        return 0;
     vkGetDeviceQueue(dev, qfam, 0, &queue);
     pcache_open();
     /* depth: 32-bit float where it can be drawn into */
