@@ -13,7 +13,7 @@ The translator and the Windows stand-in come from
 TDOR3's own: the build config, the SurRender display driver, Bink and CD audio, and the game code
 (widescreen, smooth motion, the race HUD, the added menus, the controller layout).
 
-> **Alpha, and this version is untested.** The current code (on AntiStatic v0.2.46) has only been
+> **Alpha, and this version is untested.** The current code (on AntiStatic v0.2.70) has only been
 > checked by automated runs: frame by frame against the game's original code through the menus and a
 > scripted race, and by screenshots. Nobody has played it yet. The earlier version was played on the
 > author's own laptop. Expect problems, and please report them in Issues.
@@ -75,7 +75,7 @@ source: see [third_party/README.md](third_party/README.md)). A graphics driver w
 
 ## Tested on
 
-- GPD Win Max 2 (2025) laptop: AMD Ryzen AI 9 HX 370 with Radeon 890M graphics; Ubuntu,
+- An AMD laptop with built-in Radeon graphics (2025); Ubuntu,
   KDE Plasma (Wayland), Mesa (RADV). Played with an Xbox controller.
 - Steam Deck: starts and plays the intro; not yet played.
 
@@ -95,6 +95,8 @@ design notes, with what is known about the game, are in [DESIGN.md](DESIGN.md).
   layout, start-up), the native SurRender display driver on Vulkan, Bink on FFmpeg, CD audio,
   widescreen, smooth motion, the HUD and the added menus
 - `ref/`, `tools/lockstep.py` the original code in Unicorn, to check the translation against
+- `tests/` `smoke.sh` (proves a build works: a race with no window and no person, `TDOR3_BIN` and `GAME`),
+  `scenes.sh` and `toolkit-move.sh` (the checks of a new toolkit release)
 - `gen/`, `build/` the generated C and the build (from your own files; never committed)
 
 ## Licence

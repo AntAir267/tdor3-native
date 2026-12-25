@@ -304,7 +304,7 @@ Why this split:
   uploaded at bindTexture, CPU buffer spans for bufferOp, the shader word decoded in draw.frag.
   Bink stand-in fixed (surface type 2 is 32-bit). Headless --test run: legal screen, intro movie
   (FFmpeg), CD music track 6 from MUSIC/Track06.ogg, main menu at frame ~4100 (work/shots4/c.png).
-  Windowed run: Vulkan swapchain on the 890M with vsync, movies with sound.
+  Windowed run: Vulkan swapchain on the laptop's Radeon with vsync, movies with sound.
   Next: the window's size (640x480 on a 2560x1600 screen; scale up, full screen), input
   (menus by keyboard and pad), a race, then the enhancements (resolution, widescreen,
   frame pacing above the physics rate).
@@ -398,7 +398,18 @@ Why this split:
   with it prove nothing about it (both builds froze alike). A test of anything global must
   include a run with the movies on.
   Compiled pipelines are saved between runs (<user>/cache/pipelines.bin, as td6-native; the
-  log's last lines give the counts). [verified] First-run stutter on the 890M, the driver's own
+  log's last lines give the counts). [verified] First-run stutter on the laptop's Radeon, the driver's own
   disk cache off, start-up through menus and a race: 4 pipelines, 6.8 ms in all, slowest 6.7 ms
   (one uber-shader, few blend states); from the saved cache 0.2 ms, frame identical. Not
   noticeable, so no list of pipelines to rebuild at start-up.
+- 2026-12-24: on AntiStatic v0.2.70 (from v0.2.46; regenerated, no port changes needed), for the
+  installer (GAME-GOALS.md "Every public game has an installer", AntTools packages it).
+  [verified on the laptop's Radeon, tests/toolkit-move.sh] lockstep identical on all 3600 frames of the
+  scripted race; screenshots pixel-identical to v0.2.46 but the race clock's last digit at frame
+  3590 (the test clock again); boot with the movies on, race, race_plain and menus exit 0.
+  New: tests/smoke.sh (a race off-screen with the game's AI driving: exit 0 only at the frame
+  limit with a race driven and the car moved; TDOR3_BIN, GAME, SMOKE_USER, SMOKE_OUT), its farm
+  form tests/farm-smoke.sh (.t7-needs), assets/icon.png (our own, assets/make_icon.py) and
+  tools/release/NOTES.md for 0.1.0-alpha. The disc's TDOR3.exe has no copy protection wrapper
+  (plain .text/.rdata/.data/.rsrc, entry in .text, no SafeDisc/SecuROM marks); the game only
+  looks for its CD's files (GetDriveTypeA, then D:\Tracks), which the CD/ folder answers.

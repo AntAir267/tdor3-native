@@ -1,0 +1,34 @@
+# Test Drive Off-Road 3: Recompiled 0.1.0-alpha
+
+The first release: Test Drive Off-Road 3 (1999) as a native Linux game, with Vulkan graphics, controller
+support and widescreen. You need your own copy of the PC CD version; nothing of the game is in this download.
+
+## Setting it up
+Make the AppImage executable and run it. The first time, it asks for your copy of the game: the folder the
+game's own installer made (the one with TDOR3.exe) and the files on the CD (the game reads its movies and
+tracks there). It checks the files and builds the game on your computer (a few minutes, once). It needs a
+64-bit PC, a graphics driver with Vulkan 1.3, and Linux from 2020 or later. There is no Windows download yet.
+
+The CD's music is audio tracks, which a computer can't read as files: to hear it, put the tracks as OGG files
+(`Track02.ogg` ... `Track11.ogg`) in a folder named `MUSIC` beside TDOR3.exe. Without them the game plays
+silently between its sound effects.
+
+## What works
+- Arcade races and World Tour (buying and selling cars, cups, saving and loading), pausing, the menus.
+- Any resolution, window or full screen (Alt+Enter), widescreen without stretching, the race HUD at the
+  screen's edges, anti-aliasing and anisotropic filtering, smooth motion at any refresh rate.
+- Keyboard and controllers: triggers for the pedals, the stick to steer, hot-plugging, rumble on knocks,
+  Xbox button names in the prompts.
+- The movies, and skipping them with any key or button; the intro can be turned off.
+- Options > More Options holds the port's settings; Options > Cheat Menu has all ten of the game's cheats.
+
+## Known gaps
+- No network play (it is turned off) and no Windows download.
+
+## Not tried by anyone yet
+- Earlier builds were played; this one has been checked by automated runs only (scripted races, every
+  frame compared with the original code). Expect bugs, and please report them.
+- Two-player split screen; a whole World Tour from start to finish; whether high scores are kept between runs.
+- Controllers other than an Xbox one, and any graphics card but AMD's and NVIDIA's.
+
+Settings, saves and a log of the last run are in ~/.local/share/tdor3-native.

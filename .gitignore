@@ -14,3 +14,7 @@
 __pycache__/
 .venv/
 /runtime/shaders/*.spv.h
+/.t7-needs
+/farm/
+/.venv
+/.venv*
