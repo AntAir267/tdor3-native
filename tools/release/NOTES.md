@@ -14,9 +14,9 @@ It needs a 64-bit PC, a graphics driver with Vulkan 1.3, Linux from 2020 or late
 space to set up (setup asks for 1 GB beyond its 165 MB copy of the game's files; it needs less than that, and
 clears its working files when it's done). There is no Windows download yet.
 
-The CD's music is audio tracks, which a computer can't read as files: to hear it, put the tracks as OGG files
-(`Track02.ogg` ... `Track11.ogg`) in a folder named `MUSIC` beside TDOR3.exe. Without them the game plays
-silently between its sound effects.
+The CD's music is audio tracks, which a computer can't read as files, so setup can't copy it. To hear it, rip the
+tracks to OGG files (`Track02.ogg` ... `Track11.ogg`) and, after setup, put them in a folder named `MUSIC` in
+`~/.local/share/tdor3-native/game/`. Without them the game plays silently between its sound effects.
 
 ## What works
 - Arcade races and World Tour (buying and selling cars, cups, saving and loading), pausing, the menus.
