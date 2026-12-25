@@ -408,24 +408,24 @@ Why this split:
   scripted race; screenshots pixel-identical to v0.2.46 but the race clock's last digit at frame
   3590 (the test clock again); boot with the movies on, race, race_plain and menus exit 0.
   New: tests/smoke.sh (a race off-screen with the game's AI driving: exit 0 only at the frame
-  limit with a race driven and the car moved; TDOR3_BIN, GAME, SMOKE_USER, SMOKE_OUT), its farm
-  form tests/farm-smoke.sh (.t7-needs), assets/icon.png (our own, assets/make_icon.py) and
+  limit with a race driven and the car moved; TDOR3_BIN, GAME, SMOKE_USER, SMOKE_OUT), its
+  build-and-run form for the test PCs, assets/icon.png (our own, assets/make_icon.py) and
   tools/release/NOTES.md for 0.1.0-alpha. The disc's TDOR3.exe has no copy protection wrapper
   (plain .text/.rdata/.data/.rsrc, entry in .text, no SafeDisc/SecuROM marks); the game only
   looks for its CD's files (GetDriveTypeA, then D:\Tracks), which the CD/ folder answers.
 - 2026-12-24: tools/release/files.manifest, the files setup checks (sha256, size, path; "? " the game
-  runs without it, "* " may also differ). [verified on Lappy] a copy without every "? " file (the
+  runs without it, "* " may also differ). [verified on a second AMD laptop] a copy without every "? " file (the
   unused srDD/srVP DLLs, binkw32.dll, tdor3.cfg, the CD's autorun, readme and System Files) boots
   with the movies into the main menu and drives the smoke race. Without CD/Movies it doesn't: the
   game's "Insert CD and try again." box (MB_RETRYCANCEL, style 0x10015) gets the toolkit's IDOK,
   which the game takes as Retry, for ever: a player can never cancel, and under --test it spins
-  (14.5 GB of log in 15 min on Lappy). Reported to AntiStatic (real buttons, a log cap); the test
+  (14.5 GB of log in 15 min on a test PC). Reported to AntiStatic (real buttons, a log cap); the test
   scripts now send the log through `head -c 50M` (--logfile /dev/stdout), and the smoke fails on it.
   The smoke on llvmpipe (no card): PASS, the same 931 steps, the job 25 s.
 - 2026-12-25: Vulkan's functions are fetched by name (runtime/vk.c: VK_NO_PROTOTYPES, the VKF_*
   lists, load_loader/instance/device, as AntiStatic's d3d7/vk.c), and -lvulkan is gone from the
   link: AntTools' clean Ubuntu 20.04 test (loader 1.2.131) couldn't link the 1.3 names
   (vkCmdBeginRendering, vkCmdSetPrimitiveTopology...). With a window the loader is SDL's, else
-  libvulkan.so.1 by dlopen. [verified on Lappy's 880M] nm -u has no vk names; smoke PASS (931
+  libvulkan.so.1 by dlopen. [verified on a second AMD laptop] nm -u has no vk names; smoke PASS (931
   steps); every scene picture identical to v0.2.70's; a run in a real (hidden) window: swapchain,
   vsync, the main menu drawn.

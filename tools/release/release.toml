@@ -1,0 +1,57 @@
+# Test Drive Off-Road 3's release, for the AntTools packager (release/README.md)
+name = "tdor3-recompiled"
+title = "Test Drive Off-Road 3: Recompiled"
+comment = "The 1999 off-road racer, rebuilt from your own copy"
+categories = "Game;"
+wm_class = "tdor3-native"
+file_stem = "Test_Drive_Off-Road_3_Recompiled"
+version_file = "tools/release/VERSION"
+icon = "assets/icon.png"
+glibc = "2.31"
+smoke_image = "24.04"
+hook = "tools/release/build.sh"
+public_names = ["tdor3-native", "AntiStatic-Recomp-Toolkit"]
+ffmpeg = ["--enable-decoder=bink,binkaudio_dct,binkaudio_rdft,vorbis", "--enable-demuxer=bink,ogg",
+          "--enable-parser=vorbis", "--enable-protocol=file", "--enable-swscale", "--enable-swresample", "--disable-avdevice", "--disable-avfilter"]
+parts = ["python", "capstone", "zig", "sdl3"]
+stubs = ["libz.so.1", "libvulkan.so.1"]
+game_manifest = "tools/release/files.manifest"
+never = ["*.exe", "*.dll", "*.bik", "*.fx", "Static.zip", "Sounds.zip", "gen/*", "*.spv", "*.pyc"]
+user_env = "TDOR3_USER"
+env_prefix = "TDOR3_"
+setup = ["--setup-from", "{game}", "--no-launch"]
+built = "bin/tdor3"
+setup_minutes = 20
+
+[launcher]
+about = "Test Drive Off-Road 3, rebuilt for today's computers. It needs your own PC CD: this copies the game from it, checks it and builds the port, once, on this computer."
+hint = "Show it a folder that holds both: the installed game (with TDOR3.exe) and a copy of the disc's files (with Movies and Tracks)."
+user = "tdor3-native"
+need = ["TDOR3.exe", "sr.dll", "Static.zip"]
+find = ["off-road 3", "offroad 3", "tdor3"]
+folder_label = "Choose the folder"
+manifest = "tools/release/files.manifest"
+steps = [["translating it to C, on this computer (about a minute)", "tools/recomp.py", "{game}", "{bundle}/builds/tdor3.py", "{build}/gen"]]
+same = [["FUNCS_SHA256", "{build}/gen/funcs.h"]]
+compile = ["{build}/gen/*.c"]
+cflags = ["-std=gnu11", "-O2", "-w", "-DCPU_FAST_MEM", "-fno-strict-aliasing", "-frounding-math", "-fno-omit-frame-pointer", "-fPIE",
+          "-I", "{bundle}/include", "-I", "{build}/gen"]
+program = "bin/tdor3"
+run = ["--window", "--user", "{user}", "--game", "{game}", "--logfile", "{user}/last-run.log"]
+
+[smoke]
+cmd = ["tests/smoke.sh"]
+env = { TDOR3_BIN = "{bin}", GAME = "{user}/game" }
+pass = ["SDL_VIDEODRIVER"]
+minutes = 25
+[relaunch]
+args = ["--test", "--frames", "120", "--user", "{user}/relaunch"]
+env = { SDL_VIDEODRIVER = "offscreen" }
+minutes = 5
+
+[licences.game]
+copy = [{ from = "LICENSE", as = "LICENSE" }, { from = "third_party/antistatic/LICENSE", as = "AntiStatic-LICENSE.txt" }]
+claims = ["lib/libruntime.a", "lib/LINK", "include/", "builds/", "tools/", "FUNCS_SHA256", "VERSION"]
+[licences.sdl3]
+claims = ["lib/libSDL3.a"]
+also = ["SDL3-LICENSE.txt"]
