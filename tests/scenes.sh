@@ -7,7 +7,8 @@
 B=$1; O=$2; G=${GAME:-$HOME/.local/share/tdor3-native/game}; mkdir -p "$O"
 export SDL_VIDEODRIVER=${SDL_VIDEODRIVER:-offscreen}
 run() { name=$1; shift; rm -rf "$O/u_$name"; mkdir -p "$O/u_$name"; [ -n "$OPTS" ] && printf "$OPTS" > "$O/u_$name/options.txt"
-  timeout 1500 "$B" --game "$G" --user "$O/u_$name" --test --hash "$O/$name.hash" --logfile "$O/$name.log" "$@" > "$O/$name.err" 2>&1; echo "$name exit $?"; }
+  timeout 1500 "$B" --game "$G" --user "$O/u_$name" --test --hash "$O/$name.hash" --logfile /dev/stdout "$@" 2> >(head -c 10M > "$O/$name.err") | head -c 50M > "$O/$name.log"
+  echo "$name exit ${PIPESTATUS[0]}"; }   # (logs capped at 50 MB: a game in a loop)
 # boot: legal screen and intro played, movies on (the timer trap), into the main menu
 OPTS="" run boot --frames 4400 --shot 600 "$O/boot_legal.png" --shot 2000 "$O/boot_intro.png" --shot 4390 "$O/boot_menu.png"
 # race: intro off, arcade race driven by a scripted pad

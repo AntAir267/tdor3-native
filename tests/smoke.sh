@@ -24,8 +24,9 @@ K="400:RETURN,1050:RETURN,1400:RETURN,1750:RETURN"
 P="2100:RT=32767*1400,2300:LX=-20000*80,2500:LX=25000*120,2800:LX=-32767*60,3000:LT=30000*40"
 SDL_VIDEODRIVER=${SDL_VIDEODRIVER:-offscreen} TDOR3_KEYS="$K" TDOR3_PAD="$P" TDOR3_AUTOPILOT=1 TDOR3_CAR_LOG=1 \
     timeout -k 10 "$secs" "$B" --game "$G" --user "$u" --test --frames 3600 --shot 3590 "$out/race.png" \
-    --logfile "$out/smoke.log" > "$out/smoke.out" 2>&1
-rc=$?
+    --logfile /dev/stdout 2> >(head -c 10M > "$out/smoke.out") | head -c 50M > "$out/smoke.log"   # (capped: a game in a loop)
+rc=${PIPESTATUS[0]}
+[ "$(stat -c %s "$out/smoke.log")" -ge 52428800 ] && fail "the log passed 50 MB: the game repeats something without end ($out/smoke.log)"
 [ "$rc" = 124 ] || [ "$rc" = 137 ] && fail "the game didn't finish in $secs s (a freeze?): $out/smoke.log"
 [ "$rc" = 0 ] || fail "the game exited with $rc ($out/smoke.log, $out/smoke.out)"
 grep -q "frame limit 3600 reached" "$out/smoke.log" || fail "the game ended before its frame limit ($out/smoke.log)"

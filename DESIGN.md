@@ -413,3 +413,12 @@ Why this split:
   tools/release/NOTES.md for 0.1.0-alpha. The disc's TDOR3.exe has no copy protection wrapper
   (plain .text/.rdata/.data/.rsrc, entry in .text, no SafeDisc/SecuROM marks); the game only
   looks for its CD's files (GetDriveTypeA, then D:\Tracks), which the CD/ folder answers.
+- 2026-12-24: tools/release/files.manifest, the files setup checks (sha256, size, path; "? " the game
+  runs without it, "* " may also differ). [verified on Lappy] a copy without every "? " file (the
+  unused srDD/srVP DLLs, binkw32.dll, tdor3.cfg, the CD's autorun, readme and System Files) boots
+  with the movies into the main menu and drives the smoke race. Without CD/Movies it doesn't: the
+  game's "Insert CD and try again." box (MB_RETRYCANCEL, style 0x10015) gets the toolkit's IDOK,
+  which the game takes as Retry, for ever: a player can never cancel, and under --test it spins
+  (14.5 GB of log in 15 min on Lappy). Reported to AntiStatic (real buttons, a log cap); the test
+  scripts now send the log through `head -c 50M` (--logfile /dev/stdout), and the smoke fails on it.
+  The smoke on llvmpipe (no card): PASS, the same 931 steps, the job 25 s.
