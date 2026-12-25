@@ -4,10 +4,15 @@ The first release: Test Drive Off-Road 3 (1999) as a native Linux game, with Vul
 support and widescreen. You need your own copy of the PC CD version; nothing of the game is in this download.
 
 ## Setting it up
-Make the AppImage executable and run it. The first time, it asks for your copy of the game: the folder the
-game's own installer made (the one with TDOR3.exe) and the files on the CD (the game reads its movies and
-tracks there). It checks the files and builds the game on your computer (a few minutes, once). It needs a
-64-bit PC, a graphics driver with Vulkan 1.3, and Linux from 2020 or later. There is no Windows download yet.
+Make the AppImage executable and run it. The first time, it asks for your copy of the game. Choose one folder
+that holds both the installed game (the folder the game's own installer made, with TDOR3.exe in it) and a copy
+of the CD's files (the game reads its movies and tracks from the CD): that is the way that has been tried. The
+CD on its own may be enough, but nobody has tried that yet. Setup checks every file and builds the game on
+your computer (a few minutes, once).
+
+It needs a 64-bit PC, a graphics driver with Vulkan 1.3, Linux from 2020 or later, and about 600 MB of free
+space while it sets up: 165 MB for its copy of the game's files, up to 40 MB for your music, and about 380 MB
+for the build. There is no Windows download yet.
 
 The CD's music is audio tracks, which a computer can't read as files: to hear it, put the tracks as OGG files
 (`Track02.ogg` ... `Track11.ogg`) in a folder named `MUSIC` beside TDOR3.exe. Without them the game plays
