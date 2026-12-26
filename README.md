@@ -43,6 +43,12 @@ With the options off it is the game as shipped. The translation is checked again
 code: a reference build runs the original machine code in an emulator on the same runtime, and a
 scripted run through the menus and a race left memory identical on every frame.
 
+## Download
+
+The [releases page](https://github.com/AntAir267/tdor3-native/releases) has an AppImage for Linux (0.1.0-alpha):
+it asks for your copy of the game and builds the port from it on your computer. Its notes say what it needs,
+what works and what nobody has tried yet.
+
 ## Building
 
 Linux only for now. Packages (Debian/Ubuntu names): `build-essential pkg-config python3
@@ -83,7 +89,7 @@ source: see [third_party/README.md](third_party/README.md)). A graphics driver w
 
 Arcade races, World Tour (buying, selling, cups, saving and loading), pausing and the options
 work. Not tried yet: two-player split screen; whether high scores are
-kept between runs. Not done: network play (off), a Windows build, a ready-made download. The
+kept between runs. Not done: network play (off), a Windows build. The
 design notes, with what is known about the game, are in [DESIGN.md](DESIGN.md).
 
 ## Layout

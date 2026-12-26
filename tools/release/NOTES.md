@@ -34,6 +34,7 @@ tracks to OGG files (`Track02.ogg` ... `Track11.ogg`) and, after setup, put them
 - Earlier builds were played; this one has been checked by automated runs only (scripted races, every
   frame compared with the original code). Expect bugs, and please report them.
 - Two-player split screen; a whole World Tour from start to finish; whether high scores are kept between runs.
-- Controllers other than an Xbox one, and any graphics card but AMD's and NVIDIA's.
+- Controllers other than an Xbox one, and any graphics card but AMD's (NVIDIA and Intel should work, but
+  haven't been tried).
 
 Settings, saves and a log of the last run are in ~/.local/share/tdor3-native.
